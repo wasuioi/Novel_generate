@@ -1,9 +1,9 @@
 import { streamText } from "ai";
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { z } from "zod";
 import { COST_DELIMITER_HEADER } from "@/lib/agents/streamMeta";
 import { MAX_OUTPUT_TOKENS } from "@/lib/agents/config";
 import { buildAgentCall } from "@/lib/agents/prices";
+import { openRouterModel } from "@/lib/agents/openrouter";
 
 export const runtime = "nodejs";
 
@@ -31,12 +31,6 @@ export async function POST(req: Request) {
   }
   const { model, temperature, maxTokens, messages } = parsed.data;
 
-  const openrouter = createOpenAICompatible({
-    name: "openrouter",
-    baseURL: "https://openrouter.ai/api/v1",
-    apiKey,
-  });
-
   // Captured here (not thrown) because the AI SDK forwards stream errors to
   // onError and ends the text stream gracefully. The full error stays in the
   // server log; the client only learns that an error happened (a flag in the
@@ -44,7 +38,7 @@ export async function POST(req: Request) {
   // leaks to users.
   let streamError: string | null = null;
   const result = streamText({
-    model: openrouter(model),
+    model: openRouterModel(apiKey, model),
     temperature,
     maxTokens,
     messages,

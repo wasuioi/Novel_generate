@@ -1,8 +1,8 @@
 import { generateText } from "ai";
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { z } from "zod";
 import { parseSceneSuggestions } from "@/lib/agents/sceneSuggester";
 import { buildAgentCall } from "@/lib/agents/prices";
+import { openRouterModel } from "@/lib/agents/openrouter";
 
 export const runtime = "nodejs";
 
@@ -29,18 +29,13 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return new Response("Bad request body", { status: 400 });
   }
-
-  const openrouter = createOpenAICompatible({
-    name: "openrouter",
-    baseURL: "https://openrouter.ai/api/v1",
-    apiKey,
-  });
+  const { model, temperature, messages } = parsed.data;
 
   try {
     const { text, usage } = await generateText({
-      model: openrouter(parsed.data.model),
-      temperature: parsed.data.temperature,
-      messages: parsed.data.messages,
+      model: openRouterModel(apiKey, model),
+      temperature,
+      messages,
     });
 
     const parseRes = parseSceneSuggestions(text);
@@ -56,7 +51,7 @@ export async function POST(req: Request) {
 
     const cost = buildAgentCall(
       "sceneSuggester",
-      parsed.data.model,
+      model,
       usage.promptTokens,
       usage.completionTokens,
     );
