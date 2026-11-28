@@ -1,7 +1,7 @@
 "use client";
 import { useNovel } from "@/lib/store";
 import { HelpPopover } from "./ui/HelpPopover";
-import { MODEL_OPTIONS } from "@/lib/models";
+import { CLAUDE_OPUS_5_5, MODEL_OPTIONS } from "@/lib/models";
 import { TEMP_PRESETS, activeTempPreset } from "@/lib/tempPresets";
 import { DETAIL_PRESETS, activeDetailPreset } from "@/lib/detailPresets";
 
@@ -11,6 +11,7 @@ import { DETAIL_PRESETS, activeDetailPreset } from "@/lib/detailPresets";
 export function GenerationControls() {
   const { novel, update } = useNovel();
   const { settings } = novel;
+  const usesDefaultCreativity = settings.model === CLAUDE_OPUS_5_5;
   const activePreset = activeTempPreset(settings.temperature);
   const activeDetail = activeDetailPreset(settings.targetChars);
 
@@ -24,7 +25,8 @@ export function GenerationControls() {
           <HelpPopover side="right" ariaLabel="Help: โมเดล">
             เลือก AI ที่จะใช้ Generate:
             {"\n"}• Claude Sonnet 4.6 — สมดุลคุณภาพ/ความเร็ว/ค่าใช้จ่าย
-            {"\n"}• Claude Opus 4.7 — คุณภาพสูงสุด ช้า+แพงกว่า
+            {"\n"}• Claude Opus 4.7 — รองรับบริบทซับซ้อน
+            {"\n"}• Claude Opus 5.5 — เหมาะกับฉากที่ต้องการสำนวนไทยอ่านลื่น
             {"\n"}• GPT-5.4 — สมดุล เหมาะกับงานทั่วไป
             {"\n"}• Gemini 3 Flash — เร็ว ประหยัด เหมาะกับร่างไว ๆ
             {"\n"}• Gemini 3.1 Pro — คุณภาพสูง รองรับบริบทยาวมาก
@@ -54,10 +56,11 @@ export function GenerationControls() {
             <button
               key={p.key}
               type="button"
-              aria-pressed={activePreset === p.key}
+              disabled={usesDefaultCreativity}
+              aria-pressed={!usesDefaultCreativity && activePreset === p.key}
               onClick={() => update((n) => { n.settings.temperature = p.value; })}
-              className={`flex-1 text-xs rounded px-2 py-1.5 border transition-colors ${
-                activePreset === p.key
+              className={`flex-1 text-xs rounded px-2 py-1.5 border transition-colors disabled:opacity-50 ${
+                !usesDefaultCreativity && activePreset === p.key
                   ? "bg-emerald-600 border-emerald-500 text-white"
                   : "bg-zinc-800 border-zinc-700 text-zinc-300 hover:bg-zinc-700"
               }`}
@@ -66,6 +69,11 @@ export function GenerationControls() {
             </button>
           ))}
         </div>
+        {usesDefaultCreativity && (
+          <p className="mt-1 text-xs text-zinc-400">
+            Claude Opus 5.5 ใช้ค่าความสร้างสรรค์ของโมเดล ระบุสำนวนที่ต้องการใน Chapter prompt ได้
+          </p>
+        )}
       </div>
 
       <div>
