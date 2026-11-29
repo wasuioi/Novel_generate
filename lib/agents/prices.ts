@@ -1,11 +1,12 @@
 import type { AgentCall, ChapterCost } from "@/lib/types";
-import { CLAUDE_OPUS_5_5 } from "@/lib/models";
+import { CLAUDE_OPUS_5_5, CLAUDE_SONNET_5_5 } from "@/lib/models";
 
 // USD per 1M tokens, as listed on OpenRouter. Update when pricing changes.
 export const MODEL_PRICES: Record<string, { input: number; output: number }> = {
   "anthropic/claude-sonnet-4.6": { input: 3, output: 15 },
   "anthropic/claude-opus-4.7": { input: 5, output: 25 },
   [CLAUDE_OPUS_5_5]: { input: 4, output: 20 },
+  [CLAUDE_SONNET_5_5]: { input: 2, output: 10 },
   "anthropic/claude-haiku-4.5": { input: 1, output: 5 },
   "openai/gpt-5.4": { input: 2.5, output: 15 },
   "google/gemini-3-flash-preview": { input: 0.5, output: 3 },

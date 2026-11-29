@@ -1,7 +1,7 @@
 "use client";
 import { useNovel } from "@/lib/store";
 import { HelpPopover } from "./ui/HelpPopover";
-import { CLAUDE_OPUS_5_5, MODEL_OPTIONS } from "@/lib/models";
+import { MODEL_OPTIONS, usesDefaultTemperature } from "@/lib/models";
 import { TEMP_PRESETS, activeTempPreset } from "@/lib/tempPresets";
 import { DETAIL_PRESETS, activeDetailPreset } from "@/lib/detailPresets";
 
@@ -11,7 +11,7 @@ import { DETAIL_PRESETS, activeDetailPreset } from "@/lib/detailPresets";
 export function GenerationControls() {
   const { novel, update } = useNovel();
   const { settings } = novel;
-  const usesDefaultCreativity = settings.model === CLAUDE_OPUS_5_5;
+  const usesDefaultCreativity = usesDefaultTemperature(settings.model);
   const activePreset = activeTempPreset(settings.temperature);
   const activeDetail = activeDetailPreset(settings.targetChars);
 
@@ -27,6 +27,7 @@ export function GenerationControls() {
             {"\n"}• Claude Sonnet 4.6 — สมดุลคุณภาพ/ความเร็ว/ค่าใช้จ่าย
             {"\n"}• Claude Opus 4.7 — รองรับบริบทซับซ้อน
             {"\n"}• Claude Opus 5.5 — เหมาะกับฉากที่ต้องการสำนวนไทยอ่านลื่น
+            {"\n"}• Claude Sonnet 5.5 — เหมาะกับการร่างฉากทั่วไป ค่าใช้จ่ายครึ่งหนึ่งของ Opus 5.5 ต่อโทเคน
             {"\n"}• GPT-5.4 — สมดุล เหมาะกับงานทั่วไป
             {"\n"}• Gemini 3 Flash — เร็ว ประหยัด เหมาะกับร่างไว ๆ
             {"\n"}• Gemini 3.1 Pro — คุณภาพสูง รองรับบริบทยาวมาก
@@ -71,7 +72,7 @@ export function GenerationControls() {
         </div>
         {usesDefaultCreativity && (
           <p className="mt-1 text-xs text-zinc-400">
-            Claude Opus 5.5 ใช้ค่าความสร้างสรรค์ของโมเดล ระบุสำนวนที่ต้องการใน Chapter prompt ได้
+            โมเดลนี้ใช้ค่าความสร้างสรรค์เริ่มต้น ระบุสำนวนที่ต้องการใน Chapter prompt ได้
           </p>
         )}
       </div>
