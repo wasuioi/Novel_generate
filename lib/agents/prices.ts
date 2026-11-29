@@ -11,6 +11,8 @@ export const MODEL_PRICES: Record<string, { input: number; output: number }> = {
   "openai/gpt-5.4": { input: 2.5, output: 15 },
   "google/gemini-3-flash-preview": { input: 0.5, output: 3 },
   "google/gemini-3.1-pro-preview": { input: 2, output: 12 },
+  "google/gemini-4-argon": { input: 2, output: 10 },
+  "qwen/qwen4-max": { input: 1.425, output: 4.275 },
 };
 
 export function computeCostUsd(
