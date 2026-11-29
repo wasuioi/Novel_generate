@@ -32,19 +32,16 @@ export async function POST(req: Request) {
   const { model, temperature, maxTokens, messages } = parsed.data;
 
   // Captured here (not thrown) because the AI SDK forwards stream errors to
-  // onError and ends the text stream gracefully. The full error stays in the
-  // server log; the client only learns that an error happened (a flag in the
-  // meta), so a dropped stream isn't silently truncated and no upstream detail
-  // leaks to users.
-  let streamError: string | null = null;
+  // onError and ends the text stream gracefully. Send a flag so the client
+  // can distinguish a dropped stream from a completed chapter.
+  let streamErrored = false;
   const result = streamText({
     model: openRouterModel(apiKey, model),
     temperature,
     maxTokens,
     messages,
-    onError: ({ error }) => {
-      streamError = error instanceof Error ? error.message : String(error);
-      console.error("[/api/generate] streamText error:", error);
+    onError: () => {
+      streamErrored = true;
     },
   });
 
@@ -56,24 +53,26 @@ export async function POST(req: Request) {
         for await (const chunk of result.textStream) {
           controller.enqueue(encoder.encode(chunk));
         }
-        const [usage, finishReason] = await Promise.all([
+        const [usage, finishReason, providerMetadata] = await Promise.all([
           result.usage,
           result.finishReason,
+          result.providerMetadata,
         ]);
-        const cost = buildAgentCall(
-          "writer",
-          model,
-          usage.promptTokens,
-          usage.completionTokens,
-        );
+        const { promptTokens, completionTokens } = usage;
+        const hasCounts = Number.isSafeInteger(promptTokens) && promptTokens >= 0
+          && Number.isSafeInteger(completionTokens) && completionTokens >= 0;
+        const cost = hasCounts ? buildAgentCall("writer", model, promptTokens, completionTokens) : null;
         // Always append meta — finishReason tells the client whether the model
         // actually finished ("stop") or was cut (length/content-filter/error/…).
         // Send only an "errored" flag, never the raw upstream error text.
-        const meta = { cost, finishReason, errored: streamError !== null };
+        const meta = {
+          cost, finishReason, errored: streamErrored,
+          actualUsd: providerMetadata?.openrouter?.actualUsd,
+          ...(hasCounts && { promptTokens, completionTokens }),
+        };
         controller.enqueue(encoder.encode(`${nonce}${JSON.stringify(meta)}`));
-      } catch (err) {
-        console.error("[/api/generate] stream failure:", err);
-        controller.error(err);
+      } catch {
+        controller.error(new Error("Writer stream interrupted."));
         return;
       }
       controller.close();

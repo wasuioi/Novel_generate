@@ -17,6 +17,8 @@ export const MODEL_OPTIONS: ModelOption[] = [
   { value: "openai/gpt-5.4", label: "GPT-5.4" },
   { value: "google/gemini-3-flash-preview", label: "Gemini 3 Flash" },
   { value: "google/gemini-3.1-pro-preview", label: "Gemini 3.1 Pro" },
+  { value: "google/gemini-4-argon", label: "Gemini 4 Argon" },
+  { value: "qwen/qwen4-max", label: "Qwen4 Max" },
 ];
 
 export const MODEL_SLUGS: string[] = MODEL_OPTIONS.map((m) => m.value);

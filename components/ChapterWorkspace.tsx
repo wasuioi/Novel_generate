@@ -2,14 +2,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNovel } from "@/lib/store";
 import { useReview, type LoreCandidate } from "@/lib/review";
-import { buildMessages } from "@/lib/prompt";
+import { buildWriterRequest } from "@/lib/writerRequest";
 import { readBufferedStream } from "@/lib/stream";
 import { parseSummarizerOutput } from "@/lib/agents/summarizer";
 import { parseLoreKeeperOutput } from "@/lib/agents/loreKeeper";
-import {
-  AGENT_TIMEOUT_MS,
-  MAX_OUTPUT_TOKENS,
-} from "@/lib/agents/config";
+import { AGENT_TIMEOUT_MS } from "@/lib/agents/config";
 import { COST_DELIMITER_HEADER, extractWriterMeta } from "@/lib/agents/streamMeta";
 import { buildChapterCost } from "@/lib/agents/prices";
 import type { AgentCall, SceneSuggestion } from "@/lib/types";
@@ -91,7 +88,7 @@ export function ChapterWorkspace({ viewingId, onClearView, draftActive, onEndDra
 
   const viewedChapter = viewingId ? novel.chapters.find((c) => c.id === viewingId) : undefined;
   const isEditingExisting = Boolean(draft.chapterId);
-  const previewMessages = useMemo(() => buildMessages(novel), [novel]);
+  const writerRequest = useMemo(() => buildWriterRequest(novel), [novel]);
   const hasSomethingToDiscard =
     isEditingExisting ||
     draftActive ||
@@ -129,12 +126,7 @@ export function ChapterWorkspace({ viewingId, onClearView, draftActive, onEndDra
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: settings.model,
-          temperature: settings.temperature,
-          maxTokens: Math.min(settings.targetChars * 2, MAX_OUTPUT_TOKENS),
-          messages: buildMessages(novel),
-        }),
+        body: JSON.stringify(writerRequest),
         signal: controller.signal,
       });
       if (!res.ok || !res.body) {
@@ -652,7 +644,7 @@ export function ChapterWorkspace({ viewingId, onClearView, draftActive, onEndDra
       <PromptPreviewModal
         open={previewOpen}
         onClose={() => setPreviewOpen(false)}
-        messages={previewMessages}
+        messages={writerRequest.messages}
       />
 
       <SceneSuggestModal

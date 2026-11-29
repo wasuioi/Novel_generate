@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { NovelProvider } from "@/lib/store";
 import { ReviewProvider } from "@/lib/review";
 import { ChapterSidebar } from "@/components/ChapterSidebar";
@@ -9,6 +10,10 @@ import { SettingsDrawer } from "@/components/SettingsDrawer";
 import { LandingPage } from "@/components/LandingPage";
 
 const SEEN_LANDING_KEY = "novel-generate:seen-landing";
+
+function EvaluationLink() {
+  return <Link href="/eval" className="text-sm text-emerald-400 hover:underline">เปรียบเทียบโมเดลเขียนนิยาย</Link>;
+}
 
 export default function Page() {
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -27,13 +32,16 @@ export default function Page() {
   if (showLanding) {
     const firstVisit = !window.localStorage.getItem(SEEN_LANDING_KEY);
     return (
-      <LandingPage
-        returning={!firstVisit}
-        onStart={() => {
-          window.localStorage.setItem(SEEN_LANDING_KEY, "1");
-          setShowLanding(false);
-        }}
-      />
+      <>
+        <nav className="bg-zinc-950 px-6 pt-4 text-right"><EvaluationLink /></nav>
+        <LandingPage
+          returning={!firstVisit}
+          onStart={() => {
+            window.localStorage.setItem(SEEN_LANDING_KEY, "1");
+            setShowLanding(false);
+          }}
+        />
+      </>
     );
   }
 
@@ -50,6 +58,7 @@ export default function Page() {
             onOpenHelp={() => setShowLanding(true)}
           />
           <main className="flex-1 p-6 max-w-3xl space-y-8">
+            <nav className="text-right"><EvaluationLink /></nav>
             <StoryContextEditor />
             <ChapterWorkspace
               viewingId={viewingId}

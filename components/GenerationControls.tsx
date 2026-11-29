@@ -31,6 +31,8 @@ export function GenerationControls() {
             {"\n"}• GPT-5.4 — สมดุล เหมาะกับงานทั่วไป
             {"\n"}• Gemini 3 Flash — เร็ว ประหยัด เหมาะกับร่างไว ๆ
             {"\n"}• Gemini 3.1 Pro — คุณภาพสูง รองรับบริบทยาวมาก
+            {"\n"}• Gemini 4 Argon — โมเดลจาก Google ปรับความสร้างสรรค์ได้
+            {"\n"}• Qwen4 Max — โมเดลจาก Alibaba ปรับความสร้างสรรค์ได้
           </HelpPopover>
         </label>
         <select
