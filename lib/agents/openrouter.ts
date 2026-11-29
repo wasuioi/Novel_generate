@@ -1,5 +1,5 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { CLAUDE_OPUS_5_5 } from "@/lib/models";
+import { usesDefaultTemperature } from "@/lib/models";
 
 const fetchWithoutTemperature: typeof fetch = (input, init) => {
   if (typeof init?.body !== "string") return fetch(input, init);
@@ -15,6 +15,6 @@ export function openRouterModel(apiKey: string, model: string) {
     name: "openrouter",
     baseURL: "https://openrouter.ai/api/v1",
     apiKey,
-    fetch: model === CLAUDE_OPUS_5_5 ? fetchWithoutTemperature : undefined,
+    fetch: usesDefaultTemperature(model) ? fetchWithoutTemperature : undefined,
   })(model);
 }
